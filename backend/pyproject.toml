@@ -1,0 +1,47 @@
+[project]
+name = "lastro"
+version = "0.1.0"
+description = "Análise de investimentos e renda passiva, local e sem custo obrigatório"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi>=0.168,<1", "uvicorn>=0.58,<1", "pydantic>=2.14,<3", "pydantic-settings>=2.6,<3",
+  "sqlalchemy>=2.1,<2.2", "alembic>=1.20,<2", "psycopg[binary,pool]>=3.3,<4",
+  "procrastinate>=3.12,<4", "polars>=2.2,<3", "numpy>=2.5,<3",
+  "httpx>=0.29,<1", "structlog>=26.1", "argon2-cffi>=25.1", "python-multipart>=0.0.20",
+  "openpyxl>=3.1.5,<4", "pdfplumber>=0.11.11,<0.12", "tzdata",
+]
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "hypothesis>=6.177",
+    "schemathesis>=4.36",
+    "ruff>=0.17",
+    "mypy>=2.5",
+    "reportlab>=4",
+    "pip-audit>=2.7",
+    "pytest-xdist>=3.6",
+]
+[project.scripts]
+lastro = "lastro.cli:main"
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+[tool.hatch.build.targets.wheel]
+packages = ["lastro"]
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "C4", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "B008", "S101", "RUF007", "E501", "B911"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"migrations/*" = ["S", "I"]
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true
+check_untyped_defs = true
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["perf: orçamento de desempenho"]

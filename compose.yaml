@@ -1,0 +1,81 @@
+name: lastro
+
+x-app: &app
+  image: lastro:local
+  build: .
+  environment:
+    LASTRO_DATABASE_URL: postgresql+psycopg://lastro:${LASTRO_DB_PASSWORD:?copie .env.example para .env e defina LASTRO_DB_PASSWORD}@db:5432/lastro
+    LASTRO_BRAPI_TOKEN: ${LASTRO_BRAPI_TOKEN:-}
+    LASTRO_LOG_LEVEL: ${LASTRO_LOG_LEVEL:-INFO}
+  volumes: [dados:/dados]
+  read_only: true
+  tmpfs: ["/tmp:size=512m"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  init: true
+  logging: &logs
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  # Sem porta publicada: só os contêineres do Lastro alcançam o banco.
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: lastro
+      POSTGRES_DB: lastro
+      POSTGRES_PASSWORD: ${LASTRO_DB_PASSWORD:?copie .env.example para .env e defina LASTRO_DB_PASSWORD}
+      TZ: America/Sao_Paulo
+    volumes: [banco:/var/lib/postgresql]
+    shm_size: 256m
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U lastro -d lastro"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    logging: *logs
+
+  preparar:
+    <<: *app
+    command: [migrate]
+    depends_on: { db: { condition: service_healthy } }
+    restart: "no"
+
+  api:
+    <<: *app
+    ports: ["127.0.0.1:${LASTRO_PORT:-8000}:8000"]
+    depends_on: { preparar: { condition: service_completed_successfully } }
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+    restart: unless-stopped
+
+  worker:
+    <<: *app
+    command: [worker]
+    depends_on: { preparar: { condition: service_completed_successfully } }
+    restart: unless-stopped
+
+  # Uma cópia por dia em ./backups, mantendo as 14 mais recentes.
+  backup:
+    image: postgres:18-alpine
+    entrypoint: [sh, /backup.sh]
+    command: [agenda]
+    environment:
+      PGHOST: db
+      PGUSER: lastro
+      PGPASSWORD: ${LASTRO_DB_PASSWORD:?copie .env.example para .env e defina LASTRO_DB_PASSWORD}
+      TZ: America/Sao_Paulo
+      KEEP: ${LASTRO_BACKUPS_KEEP:-14}
+    volumes: ["./deploy/backup.sh:/backup.sh:ro", "./backups:/backups"]
+    depends_on: { preparar: { condition: service_completed_successfully } }
+    init: true
+    restart: unless-stopped
+    logging: *logs
+
+volumes:
+  banco:
+  dados:

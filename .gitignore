@@ -1,0 +1,17 @@
+.env
+backups/*
+!backups/.gitkeep
+__pycache__/
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+backend/data/
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/.arquivos/
+*.tsbuildinfo

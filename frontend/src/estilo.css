@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* Tinta naval sobre casco pintado: fundo frio, superfícies planas, uma cor de água para agir. */
+:root {
+  color-scheme: light;
+  --fundo: #e9eef0;
+  --face: #ffffff;
+  --sulco: #f3f6f7;
+  --linha: #cfd9dd;
+  --tinta: #10263b;
+  --tinta-2: #4a5f70;
+  --agua: #0a5f78;
+  --agua-forte: #084c60;
+  --agua-clara: #d8eaef;
+  --sobre-agua: #ffffff;
+  --bom: #0b6b2b;
+  --bom-fundo: #dff1e4;
+  --alerta: #7a4b00;
+  --alerta-fundo: #fbeccb;
+  --ruim: #a92526;
+  --ruim-fundo: #fae1df;
+  --s1: #0083a3;
+  --s2: #ec7a1c;
+  --s3: #7b55d9;
+  --s4: #d9a400;
+  --grade: #e3eaed;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --fundo: #0c1721; --face: #13212d; --sulco: #182a38; --linha: #2a4050; --tinta: #e6eef2; --tinta-2: #9db1bf;
+    --agua: #5cc0d3; --agua-forte: #86d3e1; --agua-clara: #173a49; --sobre-agua: #08202a;
+    --bom: #6bd08a; --bom-fundo: #12351f; --alerta: #f0c060; --alerta-fundo: #3a2c0c; --ruim: #ff9a94; --ruim-fundo: #44191a;
+    --s1: #1f9fb0; --s2: #e76624; --s3: #9887ef; --s4: #d28e05; --grade: #213442;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fundo: #0c1721; --face: #13212d; --sulco: #182a38; --linha: #2a4050; --tinta: #e6eef2; --tinta-2: #9db1bf;
+  --agua: #5cc0d3; --agua-forte: #86d3e1; --agua-clara: #173a49; --sobre-agua: #08202a;
+  --bom: #6bd08a; --bom-fundo: #12351f; --alerta: #f0c060; --alerta-fundo: #3a2c0c; --ruim: #ff9a94; --ruim-fundo: #44191a;
+  --s1: #1f9fb0; --s2: #e76624; --s3: #9887ef; --s4: #d28e05; --grade: #213442;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-fundo: var(--fundo); --color-face: var(--face); --color-sulco: var(--sulco); --color-linha: var(--linha);
+  --color-tinta: var(--tinta); --color-tinta-2: var(--tinta-2);
+  --color-agua: var(--agua); --color-agua-forte: var(--agua-forte); --color-agua-clara: var(--agua-clara); --color-sobre-agua: var(--sobre-agua);
+  --color-bom: var(--bom); --color-bom-fundo: var(--bom-fundo); --color-alerta: var(--alerta); --color-alerta-fundo: var(--alerta-fundo);
+  --color-ruim: var(--ruim); --color-ruim-fundo: var(--ruim-fundo); --color-transparent: transparent;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --radius-controle: 4px; --radius-quadro: 8px;
+}
+
+@layer base {
+  * { border-color: var(--linha); }
+  body { background: var(--fundo); color: var(--tinta); font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.5; }
+  /* A mesma família muda de largura conforme o papel: aberta nos títulos, estreita nos números. */
+  h1, h2, h3 { font-stretch: 112%; font-weight: 620; line-height: 1.2; text-wrap: balance; }
+  table, .num { font-variant-numeric: tabular-nums lining-nums; }
+  table { font-stretch: 92%; }
+  :focus-visible { outline: 2px solid var(--agua); outline-offset: 2px; border-radius: 2px; }
+  button:not(:disabled), [role="button"], select, summary { cursor: pointer; }
+  a { color: inherit; }
+}
+@layer components {
+  .elo { color: var(--agua); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .elo:hover { color: var(--agua-forte); text-decoration-thickness: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media print { nav, .nao-imprimir { display: none !important; } body { background: #fff; } }

@@ -1,0 +1,50 @@
+name: testes
+on: [push, pull_request]
+permissions: { contents: read }
+env:
+  LASTRO_TEST_DATABASE_URL: postgresql+psycopg://lastro:teste@127.0.0.1:5432/lastro_test
+  LASTRO_E2E_DATABASE_URL: postgresql+psycopg://lastro:teste@127.0.0.1:5432/lastro_e2e
+jobs:
+  servidor:
+    runs-on: ubuntu-latest
+    services: &postgres
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_USER: lastro, POSTGRES_PASSWORD: teste }
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -U lastro" --health-interval 5s --health-retries 20
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check . && uv run ruff format --check . && uv run mypy lastro
+      - run: uv run pytest -m "not perf" -n auto
+      - run: uv run pytest -m perf
+      # CVE-2026-137940: Pillow (via pdfplumber), sem correção publicada. Exige ImageMath sobre TIFF; o Lastro não usa.
+      - run: uv run pip-audit --progress-spinner off --skip-editable --ignore-vuln CVE-2026-137940
+  interface:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci --ignore-scripts
+      - run: npm run lint && npm run typecheck && npm test
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - run: uv sync --frozen
+        working-directory: backend
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+  imagem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && sed -i 's/^LASTRO_DB_PASSWORD=.*/LASTRO_DB_PASSWORD=teste/' .env
+      - run: docker compose up -d --build --wait api
+      - run: docker compose run --rm backup agora
+      - run: docker compose exec api lastro verify
