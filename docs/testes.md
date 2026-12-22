@@ -26,12 +26,12 @@ npm test && npm run build && npm run e2e
 
 | Conjunto | Resultado | O que cobre |
 |---|---|---|
-| Servidor | 239 passam | Cálculo, coleta, importação, API, fila, segurança |
+| Servidor | 241 passam | Cálculo, coleta, importação, API, fila, segurança |
 | Desempenho | 2 passam | Limites abaixo |
 | Interface, unidade | 26 passam | Formatação e leitura de números |
 | Interface, ponta a ponta | 17 passam | Do primeiro acesso à saída, com API, worker e banco reais |
 | Acessibilidade | 0 falhas | axe, WCAG 2.2 AA, 17 telas em claro e escuro |
-| API com entradas geradas | 0 erros 500 | 46 operações, cerca de 3.300 requisições (incluídas nos 239) |
+| API com entradas geradas | 0 erros 500 | 46 operações, cerca de 3.300 requisições (incluídas nos 241) |
 | Tipos e estilo | Limpos | mypy, ruff, tsc, eslint |
 | Vulnerabilidades | npm: 0. Python: 1 aceita | Pillow, CVE-2026-137940, sem correção publicada. Só afeta quem usa `ImageMath`; o Lastro só extrai texto de PDF |
 

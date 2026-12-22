@@ -90,7 +90,9 @@ class Guard:
             await JSONResponse({"detail": message}, 413)(scope, receive, secured)
 
 
-Db = Annotated[Session, Depends(get_session)]
+# "function": o commit acontece antes de a resposta sair. No padrão do FastAPI seria depois, e uma falha
+# ao gravar chegaria à tela como sucesso.
+Db = Annotated[Session, Depends(get_session, scope="function")]
 
 
 def current_user(s: Db, lastro_session: Annotated[str | None, Cookie()] = None) -> User:
